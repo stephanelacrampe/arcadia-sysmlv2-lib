@@ -10,7 +10,7 @@ None. The default structure is not a library element: it is a model template, gi
 
 | ID | Capella concept | Capella metamodel | Treatment | In SysML v2 | Meaning | Rationale |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="struct-01"></a>STRUCT-01 | Project and its System Engineering root | `capellamodeller::Project`, `capellamodeller::SystemEngineering` | Native | `occurrence def <short name> 'name'`, annotated with `ArcadiaPackage` ([PKGM-07](02-ArcadiaPackage.md#pkgm-07)) | The root of the model | P1. An occurrence definition gives a name, a short name and a namespace to the model |
+| <a id="struct-01"></a>STRUCT-01 | Project and its System Engineering root | `capellamodeller::Project`, `capellamodeller::SystemEngineering` | Native | `occurrence def <short name> 'name'`, annotated with `ArcadiaPackage` ([PKGM-07](02-ArcadiaPackage.md#pkgm-07)) | The root of the model. It imports the library (`Arcadia`) and the standard metadata (`ModelingMetadata`), which the annotations of the structure use | P1. An occurrence definition gives a name, a short name and a namespace to the model |
 | <a id="struct-02"></a>STRUCT-02 | The five architectures | `capellacore::AbstractModellingStructure.ownedArchitectures` | Native | one package per perspective, with a fixed short name: `<OA>`, `<SA>`, `<LA>`, `<PA>`, `<EPBS>`, annotated with `ArcadiaPackage` ([PKGM-02](02-ArcadiaPackage.md#pkgm-02) to [PKGM-06](02-ArcadiaPackage.md#pkgm-06)) | The engineering perspectives | P1: perspectives are packages |
 | <a id="struct-03"></a>STRUCT-03 | Operational Activities / System Functions / Logical Functions / Physical Functions | `fa::AbstractFunctionalArchitecture.ownedFunctionPkg` | Native | `package Functions` | Contains the functions of the perspective | P6: same package name in every perspective |
 | <a id="struct-04"></a>STRUCT-04 | Operational Capabilities / Capabilities | `cs::BlockArchitecture.ownedAbstractCapabilityPkg` | Native | `package Capabilities` | Contains the capabilities of the perspective | P6 |
@@ -33,6 +33,7 @@ From [`examples/concepts/default-structure.sysml`](../../examples/concepts/defau
 // STRUCT-01: the top-level element of the model, with a name and a short name
 occurrence def <MOUSE> 'Optical Mouse' {
 	private import Arcadia::*;
+	private import ModelingMetadata::*;
 	metadata ArcadiaPackage { engineeringPerspective = ArcadiaEngineeringPerspective::SystemEngineering; }
 
 	// STRUCT-02: one package per engineering perspective (here two of the five)
@@ -89,6 +90,8 @@ The complete template, with the five perspectives, is `lib/ArcadiaDefaultStructu
 
 - [STRUCT-01](#struct-01) to [STRUCT-13](#struct-13): the creation of a project generates this structure, including the `ArcadiaPackage` annotations and the default realizations, so that the initial model is the same as in Capella.
 - [STRUCT-01](#struct-01): the user gives the name and the short name of the model.
+- [STRUCT-02](#struct-02): the structure can hold other packages next to the perspectives.
+- [STRUCT-11](#struct-11), [STRUCT-12](#struct-12): the names `Root Function`, `Root Activity` and `system` are the names given to the roots of a new project; the user can rename them. A model that is created from another source keeps the names of that source.
 - [STRUCT-11](#struct-11), [STRUCT-12](#struct-12): tooling prevents the creation of a second root function next to the root function, and of components next to the root component, except actors.
 
 ## SysML v2 limitations

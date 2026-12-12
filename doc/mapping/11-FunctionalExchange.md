@@ -34,10 +34,10 @@ From [`examples/concepts/exchanges.sysml`](../../examples/concepts/exchanges.sys
 			// FE-01: a functional exchange between two function ports (FE-03, FE-04)
 			// FE-02: the exchange item it carries
 			flow 'Motion Data' : FunctionalExchange of 'Motion Vector'
-				from 'Transform Raw Optical Data'.FOP3 to 'Update Pointer Position'.FIP4;
+				from 'Transform Raw Optical Data'.'FOP 3' to 'Update Pointer Position'.'FIP 4';
 			// FE-06: a functional exchange that carries several exchange items
 			flow 'Optical Data' : FunctionalExchange
-				from 'Capture Movement'.FOP1 to 'Transform Raw Optical Data'.FIP2 {
+				from 'Capture Movement'.'FOP 1' to 'Transform Raw Optical Data'.'FIP 2' {
 				ref item :> payload : 'Raw Optical Data X' [0..*];
 				ref item :> payload : 'Raw Optical Data Y' [0..*];
 			}

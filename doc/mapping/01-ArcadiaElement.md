@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="elem-01"></a>ELEM-01 | Common ancestor of all model elements | `capellacore::CapellaElement` and its inheritance hierarchy | Library | `abstract occurrence def ArcadiaElement`, specialized by every definition of the library | What all Arcadia elements have in common | P3: one top-level definition shared by all the concepts of the library |
 | <a id="elem-02"></a>ELEM-02 | Name | `modellingcore::AbstractNamedElement.name` | Native | declared name of the element | Name of the element | P1 |
-| <a id="elem-03"></a>ELEM-03 | Description | `capellacore::CapellaElement.description` | Native | `doc description /* ... */` | Rich text description of the element (HTML in Capella) | P1: a documentation named `description`, so that it is told apart from other `doc` of the element |
+| <a id="elem-03"></a>ELEM-03 | Description | `capellacore::CapellaElement.description` | Native | `doc description /* ... */` | Rich text description of the element (HTML in Capella) | P1: a documentation named `description`, so that it is told apart from other `doc` of the element. The text of the `doc` is Markdown, which is the format that tools read and write for the rich text of a description |
 | <a id="elem-04"></a>ELEM-04 | Summary | `capellacore::CapellaElement.summary` | Not translated – rarely used | none | Short description of the element | P4 |
 | <a id="elem-05"></a>ELEM-05 | Visible in Documentation | `modellingcore::PublishableElement.visibleInDoc` | Not translated – out of library scope | none | The element appears in the generated documentation | A setting for document generation, not an Arcadia concept |
 | <a id="elem-06"></a>ELEM-06 | Visible for Traceability | `modellingcore::PublishableElement.visibleInLM` | Not translated – legacy | none | The element is visible for traceability tools | P4 |
@@ -27,6 +27,9 @@
 | <a id="elem-11"></a>ELEM-11 | System identifier | `modellingcore::ModelElement.sid` | Not translated – out of library scope | none | Identifier of the element of another model from which the element was created, written by the system to subsystem transition | A technical trace of a transition tool, between two models |
 | <a id="elem-12"></a>ELEM-12 | Constraints | `modellingcore::ModelElement.ownedConstraints` | Deferred – [OP-CONSTRAINTS](../ArcadiaLibraryMapping.md#op-constraints) | none | Constraints attached to an element, often as free text | Not decided yet |
 | <a id="elem-13"></a>ELEM-13 | Features | `capellacore::CapellaElement.features` | Not translated – rarely used | none | Enumeration literals attached to an element | P4 |
+| <a id="elem-14"></a>ELEM-14 | Progress status enumeration | `capellacore::EnumerationPropertyType` `ProgressStatus` of the project | Not translated – replaced by [ELEM-07](#elem-07) | none | The list of status values that Capella offers | The values are given by `StatusKind` |
+| <a id="elem-15"></a>ELEM-15 | Model information | `capellacore::ModelInformation` (model version, references to libraries) | Not translated – technical | none | Version of the model and references to the libraries it uses | Technical data of the Capella project. The libraries and the references between models are handled with the reuse of models ([OP-REC](../ArcadiaLibraryMapping.md#op-rec)) |
+| <a id="elem-16"></a>ELEM-16 | Project approach | `capellacore::KeyValue` `projectApproach = SingletonComponents` | Not translated – assumption | none | The Capella project is built with single components | It is the assumption of [COMP-09](05-Component.md#comp-09): a component and its part are one element. Another value is not translated |
 
 ## Example
 
@@ -57,7 +60,18 @@ From [`examples/concepts/arcadia-element.sysml`](../../examples/concepts/arcadia
 ## Tooling requirements
 
 - [ELEM-02](#elem-02): the name is the label shown on diagrams and in the properties of the element.
-- [ELEM-03](#elem-03): rich text editing of the description. When migrating from Capella, the images embedded in descriptions have to be taken into account.
+- [ELEM-02](#elem-02): when an element that has no name in Capella needs one in SysML v2, tools give it a name as follows:
+
+| Element | Generated name |
+| --- | --- |
+| Control node of a functional chain | `<KIND> n` (`OR 1`, `AND 1`, `ITERATE 1`), numbered per kind and per chain |
+| Reference to an element in a functional chain | the name of the referenced element, followed by a number when it is repeated ([FC-02](10-FunctionalChain.md#fc-02)) |
+| Transition | none, unless a realization designates it: `<source> to <target>` ([MS-15](25-ModesAndStates.md#ms-15)) |
+| `entry`, `do`, `exit` action of a state with several functions | none ([MS-12](25-ModesAndStates.md#ms-12)) |
+| Region of a parallel state | the name of the region ([MS-03](25-ModesAndStates.md#ms-03)) |
+| Emulated history | `<composite state> Modes` or `States`, `<composite state> last`, `<composite state> resuming` ([MS-06](25-ModesAndStates.md#ms-06)) |
+| Created function output port, function input port, component port | `FOP n`, `FIP n`, `CP n`, as Capella names them |
+- [ELEM-03](#elem-03): rich text editing of the description.
 - [ELEM-07](#elem-07): the status is selected in a list.
 - [ELEM-07](#elem-07): Capella projects can define their own status values; a migration has to handle them specifically (see limitations).
 - [ELEM-10](#elem-10): a migration from Capella sets `aliasIds`; tools keep its values when the element is saved, moved or exported.

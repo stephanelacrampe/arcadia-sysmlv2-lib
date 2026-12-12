@@ -27,6 +27,10 @@ occurrence def <MOUSE> 'Optical Mouse' {
 			item def 'Switch Precision' :> ExchangeItem;
 			// MS-20: the item created for a function that triggers a transition, named after the function
 			item def 'Run Self Test' :> ExchangeItem;
+			item def 'Halt' :> ExchangeItem;
+			item def 'Calibrate' :> ExchangeItem;
+			item def 'Test Sensor' :> ExchangeItem;
+			item def 'Resume' :> ExchangeItem;
 		}
 		package Functions {
 			action 'Root Function' : Function {
@@ -97,6 +101,46 @@ occurrence def <MOUSE> 'Optical Mouse' {
 					transition 'sleep' first active accept 'Sleep' then sleeping;
 					// the transition to the history sets 'active resuming'
 					transition 'wake up' first sleeping accept 'Wake Up' do action { assign 'active resuming' := true; } then active;
+				}
+
+				// MS-16: terminate, join, entry point and exit point
+				#modes exhibit state 'Service Modes' {
+					entry; then standby;
+					state standby;
+					// join: each region ends in 'done'; the transition without trigger waits for all the regions
+					state checking parallel {
+						state calibration {
+							entry; then calibrating;
+							state calibrating;
+							state calibrated;
+							transition first calibrating accept 'Calibrate' then calibrated;
+							transition first calibrated then done;
+						}
+						state testing {
+							entry; then testing1;
+							state testing1;
+							state tested;
+							transition first testing1 accept 'Test Sensor' then tested;
+							transition first tested then done;
+						}
+					}
+					state ready;
+					transition 'start checks' first standby accept 'Resume' then checking;
+					transition 'checks done' first checking then ready;
+					// terminate: stops the whole machine
+					state halted { do action { terminate self; } }
+					transition 'halt' first ready accept 'Halt' then halted;
+					// entry point and exit point: transient states of the composite state
+					state running {
+						entry; then loaded;
+						state loaded;
+						state 'entry point';
+						state 'exit point';
+						transition first 'entry point' then loaded;
+						transition first loaded accept 'Halt' then 'exit point';
+					}
+					transition 'run' first ready accept 'Resume' then running.'entry point';
+					transition 'leave' first running.'exit point' then ready;
 				}
 			}
 		}
